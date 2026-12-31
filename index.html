@@ -199,6 +199,32 @@ textarea,input[type=text]{border:1px solid var(--hair);background:var(--card);bo
 @keyframes fade{from{opacity:0}}
 @keyframes shine{to{background-position:-300% 0}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.hsk{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;border:1px solid var(--hair);font:600 11px/18px var(--ui);color:var(--mut);white-space:nowrap;vertical-align:2px}
+/* bảng tra theo chữ */
+.tabs{display:flex;gap:8px;margin:12px 0 4px}
+.tabs button{flex:1;border:1px solid var(--hair);padding:4px 6px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.tabs .han{font-size:24px}.tabs small{font-size:12px;color:var(--mut)}
+.tabs button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.eq{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 4px}
+.eq .big{font-size:68px;margin-right:2px}
+.pt{display:flex;flex-direction:column;align-items:center;min-width:64px;max-width:100px;padding:6px 8px;border-radius:12px;text-align:center}
+.pt b{font-weight:400;font-size:30px;line-height:1.2}.pt small{font-size:11px;line-height:1.35;color:var(--mut)}
+.pt.diff{background:var(--soft)}.pt.diff small{color:var(--ink);font-weight:600}
+.rd{text-align:center}.story{text-align:center;margin:10px 0 0}.note{text-align:center;margin:2px 0 0;font-size:11px;color:var(--mut)}
+#panel .lab{margin:18px 0 8px}
+.fam{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mini,.vs{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:1px solid var(--hair);padding:6px 10px;font-size:12px;line-height:1.4}
+.mini>.han{font-size:30px}.vs{width:100%;margin-bottom:8px}
+.pair2{display:flex;gap:6px;font-size:36px}
+.hv{display:flex;flex-wrap:wrap;gap:8px}
+.hv>span{display:flex;flex-direction:column;align-items:center;background:var(--card);border-radius:12px;padding:6px 14px}
+.hv .han{font-size:22px}.hv .han b{font-weight:400;text-decoration:underline 2px;text-underline-offset:.2em}.hv small{font-size:12px}
+.phead .ib{box-shadow:0 0 0 6px var(--bg)}
+.back{padding:0;min-height:36px;font-size:13px;color:var(--mut)}
+.verdict{font-size:20px;line-height:1.45;margin:6px 0}
+.lv{display:flex;align-items:center;gap:10px;font-size:13px;margin:8px 0}.lv span{width:76px;flex:none}
+.lv i{flex:1;height:8px;border-radius:8px;background:var(--soft);overflow:hidden}.lv b{display:block;height:100%;background:var(--ink)}.lv em{width:40px;text-align:right;font-style:normal;color:var(--mut)}
+.how{display:flex;gap:14px;margin:0 0 14px;line-height:1.5}.how>span{width:40px;height:40px;flex:none;border-radius:12px;background:var(--soft);display:grid;place-content:center}
 </style>
 </head>
 <body>
@@ -217,6 +243,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const BLESS=['Cảm ơn bạn đã mời hihi hanzi ly nước mát 🥤','Học chữ nào nhớ chữ đó nha 🎉','Cảm ơn nhiều, chúc bạn một ngày thật vui 😄','Mời bạn ly trà, bạn mời mình con chữ 🍵'];
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`,head=t=>`<div class="bar"><h2>${t}</h2><button class="ib soft" data-x="hide" aria-label="Đóng">${ic('x')}</button></div>`;
+const hsk=x=>x?`<span class="hsk">${x.l>7?'Ngoài HSK':x.l==7?'HSK 7–9':'HSK '+x.l}</span>`:'';
 const SITE='hihi hanzi',HAN=/[\u3400-\u9fff]/,LEARN=4;
 const SAMPLES=[
 ['慢一点',`走得慢一点，没关系。
@@ -352,26 +379,54 @@ function compare(c,[d,r,k]){
   if(A.length||B.length)s+=`. <span class="han">${c}</span> ${A.length?'có '+A.slice(0,2).map(part).join(', '):'không thêm gì'}; <span class="han">${d}</span> ${B.length?'có '+B.slice(0,2).map(part).join(', '):'thì không'}`;
   return s}
 function sugg(c){const l=(C[c]?.s||[]).filter(x=>store.get(x[0])?.st!='u');const g=l.filter(x=>!x[3]);return {l:(g.length?g:l).slice(0,3),weak:l.length&&!g.length}}
-function origin(c){const e=C[c].e,p=C[c].p;let h=p.length?`<p style="margin:0 0 6px">Các phần: ${p.map(part).join(' + ')}</p>`:'';
-  if(!e)return h+'<p class="mut sm" style="margin:0">Chữ này chưa có lời giải thích.</p>';
-  if(e[0]=='P'){const o=[];if(e[1])o.push(part(e[1])+' gợi nghĩa');o.push(part(e[2])+(e[3]==1?' vừa gợi âm vừa góp nghĩa':e[3]==2?' gợi âm (nay đọc đã khác)':' gợi âm'));return h+`<p style="margin:0">${o.join(' · ')}</p><p class="mut sm" style="margin:4px 0 0">Hình thanh, ghép tự động từ dữ liệu mở.</p>`}
-  return h+`<p style="margin:0">${esc(e[1])}</p><p class="mut sm" style="margin:4px 0 0">${e[0]=='G'?'Theo cách giải thích nguồn gốc phổ biến.':'Mẹo nhớ, không phải nguồn gốc chữ.'}</p>`}
 function alts(si,j){const s=sents[si].s,o=[];for(let l=6;l>1;l--)for(let i=Math.max(0,j-l+1);i<=j&&i+l<=s.length;i++){const w=s.substr(i,l);if(W.has(w))o.push([i,w])}return o}
 function wordBox(w){const x=W.get(w);if(!x)return '';let hv=x[4]||'',g=hv[0]=='~';
   return `<div class="word">${w} <span class="py" style="font:600 17px var(--ui)">${esc(x[1])}</span></div><div>${esc(x[2])}</div>${hv?`<div class="${g?'mut sm':''}">${g?'Đọc theo âm Hán Việt: '+esc(hv.slice(1)):'Hán Việt: <b>'+esc(hv)+'</b>'} ${x[5]?`<span class="warn">⚠ khác nghĩa: ở đây là “${esc(x[5])}”</span>`:''}</div>`:''}`}
-function panel(){
-  const {c,w,si,j,opts}=cur,x=C[c],k=store.get(c),pw=W.get(w);let r=x?.r||[];
-  if(pw&&r.length>1){const y=pw[1].split(' ')[[...w].indexOf(c)];r=[...r].sort((a,b)=>(b[0]==y)-(a[0]==y))}
+const short=t=>String(t||'').replace(/^\([^)]*\)\s*/,'').split(/[;,…(]/)[0].trim(),pname=x=>short(P[x]?.n||P[x]?.h||C[x]?.r?.[0]?.[2]);
+let FAM=null;
+function family(c){ // chữ cùng một mảnh: ưu tiên mảnh gợi âm, không thì mảnh hiếm nhất
+  if(!FAM){FAM={};for(const k in C)for(const p of new Set(C[k].p))(FAM[p]||=[]).push(k)}
+  const x=C[c],e=x.e,ph=e?.[0]=='P'?e[2]:null,size=p=>(FAM[p]||[]).length;
+  const r=ph&&size(ph)>1?ph:x.p.filter(p=>size(p)>1&&size(p)<=25).sort((a,b)=>size(a)-size(b))[0];
+  if(!r)return null;
+  const near=new Set((x.s||[]).filter(d=>!d[3]).map(d=>d[0])),same=k=>near.has(k)?0:C[k].e?.[0]=='P'&&C[k].e[2]==r?1:2;
+  const l=FAM[r].filter(k=>k!=c&&C[k].p.length<=3).sort((a,b)=>same(a)-same(b)||C[a].l-C[b].l||C[a].f-C[b].f).slice(0,4);
+  return l.length?{r,l}:null}
+function equation(c,r){const x=C[c],e=x.e,p=x.p;
+  if(p.length<2||p.length>3)return `<div class="eq"><span class="big">${c}</span></div>`;
+  const tile=y=>{let role=pname(y);
+    if(e?.[0]=='P'&&y==e[2])role=(e[3]==2?'âm xưa: ':'âm: ')+(C[y]?.r?.[0]?.[1]||role);
+    else if(e?.[0]=='P'&&y==e[1])role='nghĩa: '+role;
+    return `<span class="pt${r&&y!=r?' diff':''}"><b class="han">${y}</b><small>${esc(role)}</small></span>`};
+  return `<div class="eq"><span class="big">${c}</span><span class="mut">=</span>${p.map(tile).join('<span class="mut">+</span>')}</div>`}
+function story(c){const e=C[c].e;if(!e)return '';
+  const n=y=>`<span class="han">${y}</span>${pname(y)?` (${esc(pname(y))})`:''}`;
+  if(e[0]=='P')return `<p class="story">${e[1]?`Nghĩa theo ${n(e[1])}, âm`:'Âm'} theo ${n(e[2])}${e[3]==2?', nay đọc đã khác':''}.</p><p class="note">Chữ hình thanh · ghép tự động từ dữ liệu mở</p>`;
+  return `<p class="story">${esc(e[1])}</p><p class="note">${e[0]=='G'?'Theo cách giải thích nguồn gốc phổ biến':'Mẹo nhớ, không phải nguồn gốc chữ'}</p>`}
+function mini(k,r){const q=C[k].r[0]||['','',''],rest=C[k].p.filter(y=>y!=r);
+  return `<button class="mini" data-p="${k}"><span class="han">${k}</span><span><b>${esc(q[0])}</b><br>${rest.length?`<span class="han">${rest[0]}</span> `:''}${esc(short(q[2]))}</span></button>`}
+function charView(anchor,c,w){const x=C[c];let r=x?.r||[];
+  if(!x)return `<div class="eq"><span class="big">${c}</span></div><p class="story mut">Chữ này chưa có trong thư viện.</p>`;
+  const pw=W.get(w);if(pw&&r.length>1&&w.includes(c)){const y=pw[1].split(' ')[[...w].indexOf(c)];r=[...r].sort((a,b)=>(b[0]==y)-(a[0]==y))}
+  const fam=family(anchor),shared=fam&&x.p.includes(fam.r)?fam.r:null;
+  let h=equation(c,shared);
+  if(r.length)h+=`<div class="rd"><span class="py">${esc(r[0][0])}</span>${r[0][1]?` · Hán Việt: <b>${esc(r[0][1])}</b>`:''}${hsk(x)}<div>${esc(r[0][2])}</div>${r.slice(1).map(q=>`<div class="mut sm">${esc(q[0])}${q[1]?' · '+esc(q[1]):''}: ${esc(q[2])}</div>`).join('')}</div>`;
+  h+=story(c);
+  if(fam){const l=[anchor,...fam.l].filter(k=>k!=c);h+=`<div class="lab">Cùng <span class="han">${fam.r}</span>, khác phần còn lại</div><div class="fam">${l.slice(0,4).map(k=>mini(k,fam.r)).join('')}</div>`}
+  const look=x.l<9?sugg(c).l.filter(d=>!d[3]&&!(fam&&(d[0]==anchor||fam.l.includes(d[0])))).slice(0,fam?1:2):[];
+  if(look.length)h+=`<div class="lab">Dễ nhìn nhầm</div>${look.map(d=>`<button class="vs" data-p="${d[0]}"><span class="pair2 han"><span>${c}</span><span>${d[0]}</span></span><span class="sm"><b>${esc(C[d[0]].r[0]?.[0])}</b> ${esc(short(C[d[0]].r[0]?.[2]))}<br><span class="mut">${compare(c,d)}</span></span></button>`).join('')}`;
+  const vs=(x.v||[]).filter(v=>v[0]!=w).slice(0,3);
+  if(vs.length)h+=`<div class="lab">Từ Hán Việt bạn đã quen</div><div class="hv">${vs.map(v=>`<span><span class="han">${[...v[0]].map(y=>y==c?`<b>${y}</b>`:y).join('')}</span><small>${esc(v[1])}</small>${v[2]?`<small class="warn">⚠ ${esc(short(v[2]))}</small>`:''}</span>`).join('')}</div>`;
+  return h}
+function panel(keepScroll){
+  const {c,w,si,opts}=cur,k=store.get(c),show=cur.peek||c,y=$('panel').scrollTop;
   let h=`<div class="phead"><button class="ib soft" data-a="close" aria-label="Đóng">${ic('x')}</button></div>`+(w.length>1?wordBox(w):'');
   if(opts.length>1)h+=`<div class="chips" aria-label="Cách tách từ khác">${opts.slice(0,5).map(([i,o])=>`<button data-w="${o}" aria-pressed="${o==w}">${o}</button>`).join('')}</div>`;
-  if(w.length>1)h+=`<div class="chips">${[...new Set(w)].map(y=>`<button data-c="${y}" aria-pressed="${y==c}">${y}</button>`).join('')}</div>`;
-  h+=`<div class="${w.length>1?'sec ':''}top"><div class="big">${c}</div><div>${r.length?`<div><span class="py">${esc(r[0][0])}</span>${r[0][1]?` · Hán Việt: <b>${esc(r[0][1])}</b>`:''}</div><div>${esc(r[0][2])}</div>${r.slice(1).map(q=>`<div class="mut sm">${esc(q[0])}${q[1]?' · '+esc(q[1]):''}: ${esc(q[2])}</div>`).join('')}`:'Chữ này chưa có trong thư viện.'}</div></div>`;
-  const vs=(x?.v||[]).filter(v=>v[0]!=w).slice(0,3);
-  if(vs.length)h+=`<div class="sec"><h3>Từ Hán Việt bạn đã quen</h3>${vs.map(v=>`<div><span class="han">${v[0]}</span> <b>${esc(v[1])}</b> ${v[2]?`<span class="warn">⚠ nghĩa là “${esc(v[2])}”</span>`:''}</div>`).join('')}</div>`;
-  if(x&&x.l<9){const s=sugg(c);if(s.l.length)h+=`<div class="sec"><h3>${s.weak?'Chữ dễ hơn cùng bộ (liên hệ yếu)':'Chữ dễ hơn để so sánh'}</h3>${s.l.map(d=>{const q=C[d[0]].r[0];return `<div class="row"><span class="han">${d[0]}</span><div><span class="py">${esc(q[0])}</span> ${esc(q[2].replace(/^\([^)]*\)\s*/,'').split(/[;…]/)[0])}<div class="mut sm">${compare(c,d)}</div></div></div>`}).join('')}</div>`;
-    h+=`<details class="sec"><summary>Chiết tự${ic('chevron-down')}</summary>${origin(c)}</details>`}
-  h+=`<div class="acts">${k?.st=='u'?`<button class="b" data-a="know">${ic('check')}Tôi biết chữ này</button>`:`<button class="b" data-a="add">${ic('bookmark')}Thêm vào kho chưa biết</button>`}</div>`;
-  $('panel').innerHTML=h;$('panel').hidden=false;$('panel').scrollTop=0;
+  if(w.length>1){const py=W.get(w)?.[1].split(' ')||[];h+=`<div class="tabs">${[...w].map((z,i)=>`<button data-c="${z}" aria-pressed="${z==c}"><span class="han">${z}</span><small>${esc(py[i]||'')}${C[z]?.r?.[0]?.[1]?' · '+esc(C[z].r[0][1]):''}</small></button>`).join('')}</div>`}
+  if(cur.peek)h+=`<button class="back" data-p="">← Về chữ <span class="han">${c}</span></button>`;
+  h+=charView(c,show,w);
+  h+=`<div class="acts">${k?.st=='u'?`<button class="b" data-a="know">${ic('check')}Tôi biết chữ ${c}</button>`:`<button class="b" data-a="add">${ic('bookmark')}Thêm ${c} vào kho</button>`}</div>`;
+  $('panel').innerHTML=h;$('panel').hidden=false;$('panel').scrollTop=keepScroll?y:0;
   for(const e of $('text').querySelectorAll('.on,.w'))e.classList.remove('on','w');
   if(si!=null)for(const e of $('text').querySelectorAll(`i[data-s="${si}"]`)){const q=+e.dataset.j;if(q>=cur.at&&q<cur.at+w.length)e.classList.add(e.textContent==c?'on':'w')}}
 function shut(){if($('panel').hidden)return;$('panel').hidden=true;for(const e of $('text').querySelectorAll('.on,.w'))e.classList.remove('on','w');if(innerWidth>=900)relay();const b=cur?.back;if(b){cur.back=null;if(b=='kho')kho();else $('sheet').hidden=false}}
@@ -393,8 +448,9 @@ $('view').addEventListener('touchend',e=>{if(tx0==null)return;const dx=e.changed
 $('text').addEventListener('click',e=>{const i=e.target.closest('i');if(i&&W.size){resetPanel();tap(i);e.stopPropagation()}else if(i){const l=$('load');if(l){l.classList.remove('done');$('lmsg').textContent='Đợi chút, từ điển đang tải'}e.stopPropagation()}});
 $('view').addEventListener('click',e=>{if(!$('panel').hidden){shut();return}const b=$('view').getBoundingClientRect(),x=(e.clientX-b.left)/b.width;if(x<.33)turn(-1);else if(x>.67)turn(1);else{document.body.classList.toggle('hidebars');relay()}});
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.c){cur.c=d.c;panel()}
-  else if(d.w){const o=cur.opts.find(x=>x[1]==d.w);cur.w=o[1];cur.at=o[0];if(!o[1].includes(cur.c))cur.c=o[1][0];const v=store.get(cur.c);if(v?.ctx?.[0]&&cur.si!=null&&v.ctx[0].s==sents[cur.si].s.slice(0,120)){put(cur.c,{...v,ctx:[{...v.ctx[0],w:cur.w},...v.ctx.slice(1)],t:Date.now()});marks()}panel()}
+  if(d.p!==undefined){cur.peek=d.p&&d.p!=cur.c?d.p:null;panel();}
+  else if(d.c){cur.c=d.c;cur.peek=null;panel(true)}
+  else if(d.w){const o=cur.opts.find(x=>x[1]==d.w);cur.w=o[1];cur.peek=null;cur.at=o[0];if(!o[1].includes(cur.c))cur.c=o[1][0];const v=store.get(cur.c);if(v?.ctx?.[0]&&cur.si!=null&&v.ctx[0].s==sents[cur.si].s.slice(0,120)){put(cur.c,{...v,ctx:[{...v.ctx[0],w:cur.w},...v.ctx.slice(1)],t:Date.now()});marks()}panel()}
   else if(d.a=='close')shut();
   else if(d.a=='add'){add(cur.c,cur.w,cur.si==null?cur.s:sents[cur.si].s);panel()}
   else if(d.a=='know'){const v=store.get(cur.c);if(v.n<=1)put(cur.c,null);else put(cur.c,{...v,st:'k',t:Date.now()});marks();shut()}});
@@ -424,7 +480,7 @@ function item(v,act){const x=C[v.c],q=x?.r?.[0]||['','',''],t=v.ctx?.[0],w=t?.w&
   const rd=z&&x?.r.find(y=>y[0]==z[1].split(' ')[[...w].indexOf(v.c)])||q;
   return `<div class="item"><div style="flex:1"><button class="hw han" data-x="look" data-c="${esc(v.c)}" data-w="${esc(w)}" aria-label="Xem ${esc(w)}, chữ chưa biết là ${esc(v.c)}">${[...w].map(y=>y==v.c&&w.length>1?`<b>${esc(y)}</b>`:esc(y)).join('')}</button>
   ${z?`<div><b>${esc(z[1])}</b>${hv&&hv[0]!='~'?' · '+esc(hv):''}${z[5]?' <span class="warn">⚠ khác nghĩa</span>':''}<br>${esc(z[2])}</div>`:''}
-  <div${z?' class="one"':''}>${w.length>1?`<b class="han">${esc(v.c)}</b> `:''}<b>${esc(rd[0])}</b>${rd[1]?' · '+esc(rd[1]):''}${w.length>1?': ':'<br>'}${esc(rd[2])}</div>
+  <div${z?' class="one"':''}>${w.length>1?`<b class="han">${esc(v.c)}</b> `:''}<b>${esc(rd[0])}</b>${rd[1]?' · '+esc(rd[1]):''}${hsk(x)}${w.length>1?': ':'<br>'}${esc(rd[2])}</div>
   ${t?`<div class="han mut">${hl(t.s,v.c)}</div>`:''}${more.length?`<div class="mut sm">Cũng gặp trong: <span class="han">${more.map(esc).join('、')}</span></div>`:''}${act?`<div class="mut sm">Bấm ${v.n||1} lần · gặp lại không bấm ${v.ok||0}/${LEARN}</div>`:''}</div>${act||''}</div>`}
 function look(c,w){const s=store.get(c)?.ctx?.[0]?.s||w;hide();resetPanel();cur={c,w,s,si:null,at:0,opts:[],back:$('sbody').querySelector('[data-x=csv]')?'kho':'on'};panel();if(innerWidth>=900)relay()}
 function review(){const key=book.id+ci;if(reviewed.has(key))return;reviewed.add(key);
@@ -451,6 +507,7 @@ async function books(msg){let l=[];try{l=await tx('readonly',s=>s.getAll())}catc
   const bk=b=>`<div class="bk"><button class="open" data-x="read" data-id="${esc(b.id)}" aria-label="Đọc ${esc(b.title)}">${cover(b)}<small>${esc(b.title)}</small></button>${b.id.startsWith('mau')?'':`<button class="rm" data-x="del" data-id="${esc(b.id)}" aria-label="Bỏ sách">${ic('trash-2')}</button>`}</div>`;
   const pc=Math.round(100*(ci+(pg+1)/np)/book.ch.length);
   open(head('Thư viện')+`<button class="hero" data-x="hide">${cover(book)}<span style="flex:1"><span class="mut sm">Đang đọc</span><br><b class="han" style="font-size:20px">${esc(book.title)}</b>${np>1||book.ch.length>1?`<span class="tr"><b style="width:${pc}%"></b></span><span class="mut sm">${pc}%</span>`:`<br><span class="mut sm">Bài đọc ngắn</span>`}</span>${ic('book-open')}</button>
+  <div class="acts" style="margin-top:8px"><button class="b" data-x="stats">Xem độ khó theo HSK</button></div>
   ${l.length?`<div class="lab">Sách của bạn</div><div class="shelf">${l.map(bk).join('')}</div>`:''}
   <div class="lab">Bài đọc ngắn</div><div class="shelf">${SAMPLES.map(bk).join('')}</div>
   <div class="lab">Thêm sách của bạn</div><p class="mut sm" style="margin:0 0 10px">Chữ giản thể, file epub không khóa hoặc txt. Sách chỉ nằm trong trình duyệt này.</p>
@@ -474,12 +531,23 @@ async function epub(f){
     if(p.join('').length<20)continue;
     for(let i=0,k=0;i<p.length;k++){const q=[];let n=0;while(i<p.length&&(n<6000||!q.length)){n+=p[i].length;q.push(p[i++])}ch.push({t:(t||'Phần '+(ch.length+1))+(k?' ('+(k+1)+')':''),p:q})}}
   if(!ch.length)throw Error('empty');return {id:'b'+Date.now(),title,ch}}
-async function keep(b){try{await tx('readwrite',s=>s.put(b))}catch{}start(b)}
+async function keep(b){try{await tx('readwrite',s=>s.put(b))}catch{}start(b);if(W.size)stats(b)}
+function stats(b){const seen=new Set(),uni=Array(9).fill(0),occ=Array(9).fill(0);let tot=0;
+  for(const ch of b.ch)for(const p of ch.p)for(const c of p)if(HAN.test(c)){const l=C[c]?.l||8;occ[l]++;tot++;if(!seen.has(c)){seen.add(c);uni[l]++}}
+  if(!tot)return;
+  const name=l=>l==8?'Ngoài HSK':l==7?'HSK 7–9':'HSK '+l;let sum=0,need=0;for(let l=1;l<8&&!need;l++){sum+=occ[l];if(sum/tot>=.9)need=l}
+  const max=Math.max(...uni),hard=[...seen].filter(c=>(C[c]?.l||8)>(need||6)).slice(0,16);
+  open(head('Độ khó của bài')+`<p class="verdict">${need?`Hợp với người đã học đến <b>${name(need)}</b>`:'<b>Bài khó</b>: nhiều chữ ngoài danh sách HSK'}</p>
+  <p class="mut sm">${need?`Biết hết chữ đến mức này là nhận được ${Math.floor(100*sum/tot)}% số chữ trong bài. `:''}Cả bài có ${tot.toLocaleString('vi-VN')} chữ Hán, gồm ${seen.size.toLocaleString('vi-VN')} chữ khác nhau.</p>
+  ${hard.length?`<div class="lab">Chữ khó hơn ${name(need||6)} trong bài</div><p class="han" style="font-size:26px;margin:0;letter-spacing:.2em">${hard.join('')}</p>`:''}
+  <div class="lab">Số chữ khác nhau theo cấp</div>${uni.map((n,l)=>l&&n?`<div class="lv"><span>${name(l)}</span><i><b style="width:${100*n/max}%"></b></i><em>${n}</em></div>`:'').join('')}
+  <p class="mut sm">Ước tính theo từng chữ (HSK 3.0), không tính từ ghép hay ngữ pháp.</p><div class="acts"><button class="f" data-x="hide">${ic('book-open')}Đọc bài</button></div>`)}
 function start(b){leaveBook();book=b;const [c,f]=ls.get('at:'+b.id,[0,0]);ci=Math.min(c,b.ch.length-1);pg=0;hide();shut();render();pg=Math.min(np-1,Math.round(f*np));go();ls.set('book',b.id);review()}
 function leaveBook(){tapped.clear()}
 $('bStore').onclick=()=>{if(cur)cur.back=null;shut();kho()};$('bBook').onclick=()=>{if(cur)cur.back=null;shut();books()};
 $('sbody').addEventListener('click',async e=>{if(e.target.closest('.qrb')&&dAmt!==1000000000){showQrMsg($('sbody'));return}const b=e.target.closest('button');if(!b)return;const {x,c,id}=b.dataset;
   if(x=='hide')hide();
+  if(x=='stats'){if(W.size)stats(book);else b.textContent='Đợi từ điển tải xong đã'}
   if(x=='amt'){dAmt=+b.dataset.v;donate()}
   if(x=='donate'){donate()}
   if(x=='face'){setFace(id);aa();document.fonts?.ready.then(relay)}
@@ -515,17 +583,17 @@ function donateBlock(qid='qrbox'){const d=DONATE;const joke=dAmt===1000000000;co
   return `<div class="dwrap"><div class="amts">${a}</div>${d.acc?`<div id="${qid}" class="qrb${joke?' joke':''}" title="Chạm để xem lời cảm ơn">${joke?'<div class="jk"><div class="jk-face">😂</div><div class="jk-txt">Lậy bố!!!<br>Không dám nhận!</div></div>':''}</div>`:'<p class="mut sm" style="flex:1">Thông tin ủng hộ sẽ được thêm sau.</p>'}</div>${d.acc?`<div class="dacts">${joke?'':`<button class="b" data-x="saveqr">${ic('image-down')}Lưu ảnh QR</button>`}<button class="b" data-x="copyacc">${ic('copy')}Chép STK</button></div>`:''}${d.acc&&!joke?'<p class="dhint mut sm">Đang đọc trên điện thoại? Lưu ảnh rồi mở app ngân hàng hoặc MoMo, chọn “Quét từ thư viện”.</p>':''}${d.acc?'<div class="qrmsg" hidden></div>':''}`}
 function donate(){open(head('Ủng hộ '+esc(SITE))+`
   <p>Thấy hay thì tặng <b>hihi hanzi</b> ly nước nhé 🥤</p>`+donateBlock());if(DONATE.acc)drawQR()}
-function about(){open(head(esc(SITE))+`
-  <p>Công cụ miễn phí giúp người Việt đọc sách tiếng Trung. Chạm vào chữ chưa biết để xem từ ghép và pinyin, âm Hán Việt, chữ dễ hơn có cùng bộ phận, và chiết tự. Máy tự ghi lại kho chữ bạn chưa biết để ôn.</p>
-  <h2 style="margin-top:18px">Cách dùng</h2>
-  <ol style="margin:0 0 4px;padding-left:20px;line-height:1.9">
-  <li>Mở <b>Thư viện</b> để đọc bài mẫu, hoặc nạp file epub/txt của bạn, hoặc dán một đoạn.</li>
-  <li>Vuốt ngang hoặc chạm mép trái/phải để lật trang; chạm vào chữ để tra.</li>
-  <li>Vào <b>Kho chữ</b> xem lại chữ đã chạm và xuất ra file.</li>
-  <li>Mọi thứ lưu ngay trong trình duyệt máy bạn, không cần đăng nhập. Xoá dữ liệu trình duyệt là mất kho, nhớ xuất file để giữ.</li></ol>
-  <div class="acts"><button class="f" data-x="donate">${ic('heart')}Ủng hộ</button></div>
-  <h2 style="margin-top:18px">Nguồn dữ liệu</h2>
-  <p class="mut sm" style="line-height:1.7">Từ điển Hán–Việt dựa trên <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noopener">CVDICT</a> (CC BY-SA) và <a href="https://github.com/ph0ngp/hanviet-pinyin-wordlist" target="_blank" rel="noopener">hanviet-pinyin-wordlist</a>. Chiết tự và bộ phận từ <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> và <a href="https://github.com/cjkvi/cjkvi-ids" target="_blank" rel="noopener">cjkvi-ids</a>. Danh sách từ tiếng Việt: <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener">vietnamese-wordlist</a>. Font <a href="https://github.com/lxgw/LxgwWenKai" target="_blank" rel="noopener">LXGW WenKai</a> (OFL). Phần giải thích chữ do người làm trang viết, có thể có sai sót.</p>`)}
+function about(){const step=(i,t,d)=>`<div class="how"><span>${ic(i)}</span><div><b>${t}</b><br>${d}</div></div>`;
+  open(head(esc(SITE))+`<p class="verdict">Đọc tiếng Trung, không biết chữ nào thì <b>chạm vào chữ đó</b>.</p>
+  <p class="mut">Miễn phí, không cần đăng nhập.</p>
+  <div class="lab">Dùng thế nào?</div>
+  ${step('book-open','1. Đọc','Vuốt ngang hoặc chạm hai mép để lật trang. Chạm giữa trang để ẩn thanh menu.')}
+  ${step('info','2. Chạm chữ chưa biết','Hiện cách đọc, nghĩa, âm Hán Việt, chữ được ghép từ những mảnh nào và các chữ trông giống nó.')}
+  ${step('bookmark','3. Ôn lại','Chữ đã chạm tự vào <b>Kho chữ</b>. Gặp lại 4 trang mà không chạm thì coi như đã thuộc.')}
+  ${step('library','4. Đọc bài của bạn','Vào <b>Thư viện</b> để dán đoạn văn hoặc nạp file epub, txt. App cho biết bài hợp với HSK mấy.')}
+  <p class="mut sm">Kho chữ và sách chỉ nằm trên máy này. Xoá dữ liệu trình duyệt là mất, nên thỉnh thoảng hãy xuất kho ra file.</p>
+  <div class="acts"><button class="f" data-x="hide">Bắt đầu đọc</button><button class="b" data-x="donate">${ic('heart')}Ủng hộ</button></div>
+  <details class="sec"><summary>Nguồn dữ liệu${ic('chevron-down')}</summary><p class="mut sm" style="line-height:1.7">Từ điển Hán–Việt dựa trên <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noopener">CVDICT</a> (CC BY-SA) và <a href="https://github.com/ph0ngp/hanviet-pinyin-wordlist" target="_blank" rel="noopener">hanviet-pinyin-wordlist</a>. Chiết tự và bộ phận từ <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> và <a href="https://github.com/cjkvi/cjkvi-ids" target="_blank" rel="noopener">cjkvi-ids</a>. Danh sách từ tiếng Việt: <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener">vietnamese-wordlist</a>. Font <a href="https://github.com/lxgw/LxgwWenKai" target="_blank" rel="noopener">LXGW WenKai</a> (OFL). Phần giải thích chữ do người làm trang viết, có thể có sai sót.</p></details>`,true)}
 async function boot(){
   render();
   const id=ls.get('book','mau1');if(id.startsWith('mau'))book=SAMPLES.find(s=>s.id==id)||SAMPLE;else try{const b=await tx('readonly',s=>s.get(id));if(b)book=b}catch{}
