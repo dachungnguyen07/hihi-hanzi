@@ -24,7 +24,7 @@ Mở thẳng `index.html` bằng `file://` sẽ không tải được dữ liệ
   liệt kê trong phần "Nguồn" bên dưới; không commit vào đây.
 
 ## Tính năng chính (trong index.html)
-- Đọc phân trang, chạm mép trái/phải để lật; chạm chữ để tra (bảng tra trồi từ đáy).
+- Đọc cuộn dọc, hết chương bấm Chương sau; chạm chữ để tra (bảng tra thả từ trên xuống).
 - Pinyin hiện phía trên đúng những chữ đã chạm; "kho chữ" (chưa biết / đã thuộc),
   gặp lại 4 trang không chạm thì tự chuyển "đã thuộc".
 - Nạp sách riêng: EPUB (JSZip) hoặc TXT, hoặc dán đoạn văn. Sách lưu trong IndexedDB.

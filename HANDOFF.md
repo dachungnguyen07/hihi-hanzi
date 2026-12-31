@@ -25,7 +25,7 @@ Tên: **hihi hanzi**. Icon: chữ 读 trắng trên nền đen.
   cặp chữ hay nhầm, nạp EPUB/TXT/dán đoạn, 15 bài "văn án" mẫu động lực.
 - Font **Khải thể** (LXGW WenKai) + chọn Hắc/Tống; **nền đọc**: Trắng/Vàng giấy/Xám/Đêm.
 - **Giao diện kiểu app đọc sách**: thanh tab dưới (📚 Thư viện · Aa Chữ & nền · ☆ Kho chữ ·
-  ♥ Ủng hộ), chạm giữa ẩn/hiện thanh (đọc toàn màn hình), chạm mép lật trang.
+  ♥ Ủng hộ), chạm giữa ẩn/hiện thanh (đọc toàn màn hình), đọc cuộn dọc.
 - **Donate**: mã **VietQR tự vẽ** (hàm `vietqr()` + qrcode-generator), mức 10k/20k/
   **1 tỷ (troll: hiện mặt cười "Lậy bố!!! Không dám nhận!")**/tuỳ ý; nút **Lưu ảnh QR** +
   **Chép STK** + hướng dẫn "quét từ thư viện" cho người đọc cùng điện thoại.
