@@ -50,6 +50,10 @@ body.hidebars #topbar,body.hidebars #tools{display:none}
 #text.poem h2{text-align:center;margin-bottom:1.1em}
 #text.poem p{text-indent:0;margin:0 0 .7em;max-width:34ch}
 #text h2{font:400 1.25em/1.5 var(--han);margin:0 0 .8em}
+:root[data-al=left] #text:not(.poem) p{text-align:left}
+@media(max-width:899px){:root[data-mg=s] #view{margin:0 -10px}:root[data-mg=l] #view{margin:0 22px}}
+@media(min-width:900px){:root[data-mg=s] #view{max-width:900px}:root[data-mg=l] #view{max-width:600px}}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.seg button{min-height:44px;border-radius:12px;background:var(--card);border:2px solid transparent;font-weight:600}.seg button[aria-pressed=true]{border-color:var(--ink)}
 #text i{font-style:normal;cursor:pointer}
 #text i.u{text-decoration:underline dotted 2px;text-underline-offset:.28em}
 #text i[data-py]{position:relative;margin-inline:var(--m,0)}
@@ -460,12 +464,17 @@ let rz;const zoom=d=>{size=Math.max(18,Math.min(44,size+d));ls.set('size',size);
 const FONTS=[['kai','Khải thể','Như chữ viết tay chuẩn, rõ từng nét'],['hei','Hắc thể','Nét đều và đậm, rõ khi chữ nhỏ'],['song','Tống thể','Như sách in, nét ngang mảnh']];
 let face=ls.get('face','kai');const setFace=f=>{face=f;ls.set('face',f);document.documentElement.dataset.han=f};setFace(face);
 let rtheme=ls.get('read','paper');const setRead=t=>{rtheme=t;ls.set('read',t);document.documentElement.dataset.read=t};setRead(rtheme);
+let align=ls.get('align','justify'),marg=ls.get('margin','m');
+const setPage=(a,m)=>{align=a;marg=m;ls.set('align',a);ls.set('margin',m);const d=document.documentElement.dataset;d.al=a;d.mg=m};setPage(align,marg);
+const segs=(x,list,now)=>`<div class="seg">${list.map(([k,n])=>`<button data-x="${x}" data-id="${k}" aria-pressed="${k==now}">${n}</button>`).join('')}</div>`;
 const THEMES=[['paper','Trắng','#fdfdfb','#161616'],['sepia','Vàng giấy','#f4ecd8','#53412f'],['gray','Xám','#d8d8d2','#20201e'],['night','Đêm','#0f0f10','#d7d7d7']];
 function aa(){const again=!$('sheet').hidden&&$('sbody').querySelector('.sample'),y=$('sbody').scrollTop;
   open(head('Chữ &amp; nền')+`<p class="han sample" style="font-size:${size}px">雨水沿着屋檐滴下来，街上几乎没有行人。</p>
   <div class="lab">Cỡ chữ</div><div class="step"><button class="ib" data-x="sm" aria-label="Nhỏ hơn">${ic('minus')}</button><span>${size}</span><button class="ib" data-x="lg" aria-label="To hơn">${ic('plus')}</button></div>
   <div class="lab">Nền</div><div class="themes">${THEMES.map(([k,n,c,t])=>`<button class="th" data-x="theme" data-id="${k}" aria-pressed="${k==rtheme}"><i style="--c:${c};--t:${t}">${ic('check')}</i>${n}</button>`).join('')}</div>
-  <div class="lab">Kiểu chữ</div><div class="fonts">${FONTS.map(([k,n])=>`<button class="font" data-x="face" data-id="${k}" aria-pressed="${k==face}"><span style="font-family:var(--${k})">渝辨</span><span>${n}</span></button>`).join('')}</div>`,false,again);
+  <div class="lab">Kiểu chữ</div><div class="fonts">${FONTS.map(([k,n])=>`<button class="font" data-x="face" data-id="${k}" aria-pressed="${k==face}"><span style="font-family:var(--${k})">渝辨</span><span>${n}</span></button>`).join('')}</div>
+  <div class="lab">Căn chữ</div>${segs('align',[['justify','Đều hai bên'],['left','Căn trái']],align)}
+  <div class="lab">Lề trang</div>${segs('margin',[['s','Hẹp'],['m','Vừa'],['l','Rộng']],marg)}`,false,again);
   if(again)$('sbody').scrollTop=y}
 $('bAa').onclick=()=>{if(cur)cur.back=null;shut();aa()};$('bInfo').onclick=()=>{if(cur)cur.back=null;shut();about()};document.fonts?.addEventListener?.('loadingdone',()=>{clearTimeout(rz);rz=setTimeout(relay,150)});
 addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{resetPanel();relay()},120)});
@@ -515,7 +524,11 @@ async function books(msg){let l=[];try{l=await tx('readonly',s=>s.getAll())}catc
   <p class="lab"><label for="paste">Hoặc dán một đoạn văn</label></p><textarea id="paste" lang="zh"></textarea><div class="acts"><button class="b" data-x="paste">${ic('clipboard-paste')}Đọc đoạn này</button></div><p id="msg" role="status">${esc(msg||'')}</p>`,true);
   $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('msg').textContent='Đang mở '+f.name;try{const b=/\.epub$/i.test(f.name)?await epub(f):txt(await text(f),f.name.replace(/\.\w+$/,''));await keep(b)}catch(x){$('msg').textContent='Không mở được file này. File có thể bị khóa bản quyền hoặc không phải epub, txt.'}}}
 async function text(f){const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('gb18030').decode(b)}}
-function txt(s,title){const L=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),ch=[];let c=null,n=0;
+// bỏ khoảng trắng thừa: tiếng Trung không cách chữ, chỉ giữ dấu cách giữa các từ Latin
+const CJK='[\\u3001-\\u303f\\u3400-\\u9fff\\uf900-\\ufaff\\uff01-\\uff0f\\uff1a-\\uff20]',GAP=new RegExp(`(?<=${CJK}) | (?=${CJK})`,'g');
+function clean(l){const t=l.replace(/[\u200b-\u200d\u00ad\ufeff]/g,'').replace(/\s+/g,' ').replace(GAP,'').trim();
+  return t.length<40&&/[章回节卷]\s/.test(l)?t.replace(/^(第[^章回节卷]{1,9}[章回节卷])(?=.)/,'$1 '):t}
+function txt(s,title){const L=s.split(/\r?\n/).map(clean).filter(Boolean),ch=[];let c=null,n=0;
   for(const l of L){if(/^第.{1,9}[章回节卷]/.test(l)&&l.length<40){c={t:l,p:[]};ch.push(c);n=0}else{if(!c||n>6000){c={t:c?c.t.replace(/ \(tiếp\)$/,'')+' (tiếp)':title,p:[]};ch.push(c);n=0}c.p.push(l);n+=l.length}}
   const o=ch.filter(x=>x.p.length);if(!o.length)throw Error('empty');return {id:'b'+Date.now(),title,ch:o}}
 async function epub(f){
@@ -553,6 +566,7 @@ $('sbody').addEventListener('click',async e=>{if(e.target.closest('.qrb')&&dAmt!
   if(x=='face'){setFace(id);aa();document.fonts?.ready.then(relay)}
   if(x=='sm'||x=='lg'){zoom(x=='sm'?-2:2);aa()}
   if(x=='theme'){setRead(id);aa()}
+  if(x=='align'||x=='margin'){setPage(x=='align'?id:align,x=='margin'?id:marg);aa();relay()}
   if(x=='saveqr')saveQR($('sbody'));
   if(x=='copyacc')copyAcc($('sbody'));
   if(x=='look')look(c,b.dataset.w);
@@ -562,7 +576,7 @@ $('sbody').addEventListener('click',async e=>{if(e.target.closest('.qrb')&&dAmt!
   if(x=='copy'){try{await navigator.clipboard.writeText(csv().slice(1));$('msg').textContent='Đã chép.'}catch{$('msg').textContent='Trình duyệt không cho chép.'}}
   if(x=='read'){const k=id.startsWith('mau')?SAMPLES.find(s=>s.id==id):await tx('readonly',s=>s.get(id));if(k)start(k)}
   if(x=='del'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Bỏ thật?';return}await tx('readwrite',s=>s.delete(id));if(book.id==id)start(SAMPLE);books()}
-  if(x=='paste'){const s=$('paste').value;if(!HAN.test(s)){$('msg').textContent='Đoạn này chưa có chữ Hán.';return}await keep(txt(s,s.trim().slice(0,12)))}});
+  if(x=='paste'){const s=$('paste').value;if(!HAN.test(s)){$('msg').textContent='Đoạn này chưa có chữ Hán.';return}await keep(txt(s,clean(s.trim().split('\n')[0]).slice(0,12)))}});
 const DONATE={momo:"",bank:"970407",bankName:"Techcombank",acc:"9901579088",name:"NGUYEN DAC HUNG",kofi:""};
 let dAmt=20000;
 function vietqr(bin,acc,amount,info){const f=(id,v)=>id+String(v.length).padStart(2,'0')+v;
