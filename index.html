@@ -32,8 +32,15 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,label:focus-with
 button.b{border:1.5px solid var(--line);padding:0 14px;font-weight:600}
 button.f{background:var(--ink);color:var(--bg);border:1.5px solid var(--ink);padding:0 16px;font-weight:600}
 button:disabled{opacity:.35}
-header{display:flex;align-items:center;gap:2px;flex:none;margin-inline:-10px}
-header h1{font:600 15px/1.3 var(--ui);margin:0;flex:1;padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;margin-inline:calc(-1*max(5vw,16px,env(safe-area-inset-left,0px)));padding:6px max(5vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+#topbar .t{flex:1;font:600 15px/1.3 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .pos{font-size:12px;color:var(--mut);white-space:nowrap}
+#topbar .tb{min-height:40px;min-width:40px;font-size:19px;border-radius:999px}
+#tools{flex:none;display:flex;margin-inline:calc(-1*max(5vw,16px,env(safe-area-inset-left,0px)));border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
+#tools button{flex:1;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px/1 var(--ui);color:var(--ink);border-radius:0}
+#tools button:active{background:var(--soft)}
+#tools .ic{font-size:22px;line-height:1}
+body.hidebars #topbar,body.hidebars #tools{display:none}
 #wrap{flex:1;display:flex;min-height:0;position:relative;gap:28px}
 #view{flex:1;overflow:hidden;position:relative;width:100%;max-width:760px;margin:0 auto}
 #text{height:100%;column-fill:auto;font-family:var(--han);line-height:2.2;letter-spacing:.02em}
@@ -108,10 +115,9 @@ mark{background:none;color:inherit;font-weight:600;text-decoration:underline 2px
 </style>
 </head>
 <body>
-<header><h1 id="ttl">hihi hanzi</h1><button id="bInfo" aria-label="Giới thiệu và nguồn">ⓘ</button><button id="bAa" aria-label="Kiểu chữ và cỡ chữ">Aa</button><button id="bBook">Sách</button><button id="bStore">Kho chữ</button></header>
+<div id="topbar"><div class="t" id="ttl">hihi hanzi</div><div class="pos" id="pos"></div><button id="bInfo" class="tb" aria-label="Giới thiệu">ⓘ</button></div>
 <main id="wrap"><div id="view"><div id="text"></div><div id="load"><p id="lmsg">Đang mở từ điển</p><div><b id="lbar"></b></div></div></div><aside id="panel" hidden aria-live="polite"></aside></main>
-<div id="dock" data-open="0"><div id="dockBody" hidden></div><button id="dockBar" aria-expanded="false"><span class="hrt">♥</span> Tặng hihi hanzi ly nước <span id="dockCar">▸</span></button></div>
-<footer><button id="prev">Trang trước</button><span id="pos"></span><button id="next">Trang sau</button></footer>
+<nav id="tools"><button id="bBook"><span class="ic">📚</span>Thư viện</button><button id="bAa"><span class="ic">Aa</span>Chữ & nền</button><button id="bStore"><span class="ic">☆</span>Kho chữ</button><button id="bHeart"><span class="ic">♥</span>Ủng hộ</button></nav>
 <section class="sheet" id="sheet" hidden role="dialog" aria-modal="true"><div id="sbody"></div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -220,7 +226,7 @@ function chars(p){
   return h}
 function words(si){const S=sents[si];if(!S.w){S.w=[];let off=0;for(const part of S.s.split(/([^\u3400-\u9fff]+)/)){if(HAN.test(part[0]||''))for(const w of seg(part)){S.w.push([off,w]);off+=w.length}else off+=part.length}}return S.w}
 function lay(){const v=$('view'),t=$('text'),w=v.clientWidth;if(t.classList.contains('poem')){t.style.columnWidth='auto';t.style.columnGap='0';t.style.transform='';np=1;pg=0;go();return}t.style.columnWidth=w+'px';t.style.columnGap='40px';np=Math.max(1,Math.round((t.scrollWidth+40)/(w+40)));pg=Math.min(pg,np-1);go()}
-function go(){const w=$('view').clientWidth;$('text').style.transform=`translateX(${-pg*(w+40)}px)`;$('pos').textContent=`Chương ${ci+1}/${book.ch.length} · trang ${pg+1}/${np}`;$('prev').disabled=!pg&&!ci;$('next').disabled=pg==np-1&&ci==book.ch.length-1;ls.set('at:'+book.id,[ci,pg/np])}
+function go(){const w=$('view').clientWidth;$('text').style.transform=`translateX(${-pg*(w+40)}px)`;$('pos').textContent=(np>1||book.ch.length>1)?`${ci+1}/${book.ch.length} · ${pg+1}/${np}`:'';ls.set('at:'+book.id,[ci,pg/np])}
 function marks(){ // gạch chân chữ chưa biết; pinyin hiện ở đúng những chỗ đã bấm
   const all=[...$('text').querySelectorAll('i')],by=new Map(),py=new Map();
   for(const e of all)by.set(e.dataset.s+':'+e.dataset.j,e);
@@ -237,7 +243,7 @@ function leave(){ // lật trang: chữ trong kho đã gặp mà không bấm th
   for(const e of $('text').querySelectorAll('i.u')){const r=e.getBoundingClientRect();if(r.left>=b.left-1&&r.right<=b.right+1)on.add(e.textContent)}
   for(const c of on)if(!tapped.has(c)){const v={...store.get(c)};v.ok=(v.ok||0)+1;v.t=Date.now();if(v.ok>=LEARN)v.st='k';put(c,v)}
   tapped.clear();marks()}
-function turn(d){if(cur)cur.back=null;shut();toggleDock(false);if(d>0)leave();else tapped.clear();
+function turn(d){if(cur)cur.back=null;shut();if(d>0)leave();else tapped.clear();
   if(pg+d<0){if(!ci)return;ci--;pg=0;render();pg=np-1;go()}
   else if(pg+d>=np){if(ci>=book.ch.length-1)return;ci++;pg=0;render();review()}
   else{pg+=d;go()}}
@@ -277,7 +283,7 @@ function panel(){
 function shut(){if($('panel').hidden)return;$('panel').hidden=true;for(const e of $('text').querySelectorAll('.on,.w'))e.classList.remove('on','w');if(innerWidth>=900)relay();const b=cur?.back;if(b){cur.back=null;if(b=='kho')kho();else $('sheet').hidden=false}}
 function add(c,w,s){const o=store.get(c)||{c,n:0,ctx:[]};const ctx=[{w,s:s.slice(0,120),b:book.title},...(o.ctx||[]).filter(x=>x.s!=s.slice(0,120))].slice(0,12);put(c,{...o,c,n:(o.n||0)+1,ok:0,st:'u',ctx,t:Date.now()});tapped.add(c);marks()}
 function relay(){const f=pg/np;lay();pg=Math.min(np-1,Math.round(f*np));go()}
-function tap(e){toggleDock(false);
+function tap(e){
   const si=+e.dataset.s,j=+e.dataset.j,c=e.textContent;let at=j,w=c;
   for(const [i,x] of words(si))if(j>=i&&j<i+x.length){at=i;w=x}
   const wasShut=$('panel').hidden;
@@ -288,14 +294,14 @@ function tap(e){toggleDock(false);
 }
 function resetPanel(){$('panel').removeAttribute('style')}
 $('text').addEventListener('click',e=>{const i=e.target.closest('i');if(i&&W.size){resetPanel();tap(i);e.stopPropagation()}});
-$('view').addEventListener('click',e=>{if(!$('panel').hidden){shut();return}const r=$('view').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.3)turn(-1);else if(x>.7)turn(1)});
+$('view').addEventListener('click',e=>{if(!$('panel').hidden){shut();return}const b=$('view').getBoundingClientRect(),x=(e.clientX-b.left)/b.width;if(x<.33)turn(-1);else if(x>.67)turn(1);else{document.body.classList.toggle('hidebars');relay()}});
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.c){cur.c=d.c;panel()}
   else if(d.w){const o=cur.opts.find(x=>x[1]==d.w);cur.w=o[1];cur.at=o[0];if(!o[1].includes(cur.c))cur.c=o[1][0];const v=store.get(cur.c);if(v?.ctx?.[0]&&cur.si!=null&&v.ctx[0].s==sents[cur.si].s.slice(0,120)){put(cur.c,{...v,ctx:[{...v.ctx[0],w:cur.w},...v.ctx.slice(1)],t:Date.now()});marks()}panel()}
   else if(d.a=='close')shut();
   else if(d.a=='add'){add(cur.c,cur.w,cur.si==null?cur.s:sents[cur.si].s);panel()}
   else if(d.a=='know'){const v=store.get(cur.c);if(v.n<=1)put(cur.c,null);else put(cur.c,{...v,st:'k',t:Date.now()});marks();shut()}});
-$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+$('bHeart').onclick=()=>{if(cur)cur.back=null;shut();donate()};
 addEventListener('keydown',e=>{if(e.key=='Escape'){$('sheet').hidden?shut():hide();return}if(!$('sheet').hidden)return;if(e.key=='ArrowRight'||e.key=='PageDown')turn(1);if(e.key=='ArrowLeft'||e.key=='PageUp')turn(-1)});
 let rz;const zoom=d=>{size=Math.max(18,Math.min(44,size+d));ls.set('size',size);$('text').style.fontSize=size+'px';shut();relay()};
 const FONTS=[['kai','Khải thể','Như chữ viết tay chuẩn, rõ từng nét'],['hei','Hắc thể','Nét đều và đậm, rõ khi chữ nhỏ'],['song','Tống thể','Như sách in, nét ngang mảnh']];
@@ -412,12 +418,8 @@ function about(){open(`<div class="bar"><h2>${esc(SITE)}</h2><button class="f" d
   <div class="acts"><button class="f" data-x="donate">♥ Ủng hộ</button></div>
   <h2 style="margin-top:18px">Nguồn dữ liệu</h2>
   <p class="mut sm" style="line-height:1.7">Từ điển Hán–Việt dựa trên <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noopener">CVDICT</a> (CC BY-SA) và <a href="https://github.com/ph0ngp/hanviet-pinyin-wordlist" target="_blank" rel="noopener">hanviet-pinyin-wordlist</a>. Chiết tự và bộ phận từ <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> và <a href="https://github.com/cjkvi/cjkvi-ids" target="_blank" rel="noopener">cjkvi-ids</a>. Danh sách từ tiếng Việt: <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener">vietnamese-wordlist</a>. Font <a href="https://github.com/lxgw/LxgwWenKai" target="_blank" rel="noopener">LXGW WenKai</a> (OFL). Phần giải thích chữ do người làm trang viết, có thể có sai sót.</p>`)}
-function toggleDock(open){const d=$('dock');if(d.hidden)return;const o=open??d.dataset.open!='1';d.dataset.open=o?'1':'0';$('dockBar').setAttribute('aria-expanded',o);if(o){$('dockBody').innerHTML=donateBlock('qrboxDock');$('dockBody').hidden=false;drawQR('qrboxDock')}else{$('dockBody').hidden=true}relay()}
-$('dockBar').onclick=()=>toggleDock();
-$('dockBody').addEventListener('click',e=>{const el=e.target.closest('[data-x],.qrb');if(!el)return;const x=el.dataset&&el.dataset.x;if(x=='amt'){dAmt=+el.dataset.v;$('dockBody').innerHTML=donateBlock('qrboxDock');drawQR('qrboxDock');return}if(x=='saveqr'){saveQR($('dockBody'));return}if(x=='copyacc'){copyAcc($('dockBody'));return}if(el.classList.contains('qrb')&&dAmt!==1000000000)showQrMsg($('dockBody'))});
 async function boot(){
   render();
-  if(!DONATE.acc)$('dock').hidden=true;else toggleDock(true);
   const id=ls.get('book','mau1');if(id.startsWith('mau'))book=SAMPLES.find(s=>s.id==id)||SAMPLE;else try{const b=await tx('readonly',s=>s.get(id));if(b)book=b}catch{}
   const [c,f]=ls.get('at:'+book.id,[0,0]);ci=Math.min(c,book.ch.length-1);render();pg=Math.min(np-1,Math.round(f*np));go();
   window.claude?.use?.('downloads').then(d=>dl=d);const cn=connect();
