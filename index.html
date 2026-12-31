@@ -1,3 +1,15 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="hihi hanzi">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>hihi hanzi</title>
 <meta name="claude:search" content="Trang đọc sách tiếng Trung cho người Việt: chạm vào chữ chưa biết để xem từ ghép, pinyin, âm Hán Việt, chữ dễ hơn có chung bộ phận và chiết tự. Chữ đã chạm tự vào kho chưa biết. Giao diện đen trắng như máy đọc sách, mở được file epub và txt. Chinese reader with popup dictionary.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -11,9 +23,9 @@
 :root[data-read=sepia]{color-scheme:light;--bg:#f4ecd8;--ink:#53412f;--mut:#8a765f;--line:#6b5742;--soft:#e7dcc2}
 :root[data-read=gray]{color-scheme:light;--bg:#d8d8d2;--ink:#20201e;--mut:#575754;--line:#2a2a28;--soft:#c6c6c0}
 :root[data-read=night]{color-scheme:dark;--bg:#0f0f10;--ink:#d7d7d7;--mut:#8f8f8f;--line:#6a6a6a;--soft:#232323}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow:hidden;display:flex;flex-direction:column;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow:hidden;display:flex;flex-direction:column;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;min-height:44px;padding:0 10px;cursor:pointer;border-radius:9px}
 button:focus-visible,textarea:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--ink);outline-offset:1px}
@@ -26,8 +38,9 @@ header h1{font:600 15px/1.3 var(--ui);margin:0;flex:1;padding-left:10px;white-sp
 #view{flex:1;overflow:hidden;position:relative;width:100%;max-width:760px;margin:0 auto}
 #text{height:100%;column-fill:auto;font-family:var(--han);line-height:2.2;letter-spacing:.02em}
 #text p{margin:0 0 .75em;text-indent:2em;text-align:justify}
-#text.poem p{text-indent:0;text-align:left;margin:0 0 .55em}
-#text.poem h2{margin-bottom:1.1em}
+#text.poem{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#text.poem h2{text-align:center;margin-bottom:1.1em}
+#text.poem p{text-indent:0;margin:0 0 .7em;max-width:34ch}
 #text h2{font:400 1.25em/1.5 var(--han);margin:0 0 .8em}
 #text i{font-style:normal;cursor:pointer}
 #text i.u{text-decoration:underline dotted 2px;text-underline-offset:.28em}
@@ -40,7 +53,7 @@ footer{flex:none;display:flex;align-items:center;justify-content:space-between;m
 #dockBar{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--ink)}
 #dockCar{display:inline-block;transition:transform .15s}
 #dock[data-open='1'] #dockCar{transform:rotate(90deg)}
-#dockBody{position:absolute;left:0;right:0;bottom:100%;z-index:4;background:var(--bg);border-top:2px solid var(--line);border-radius:16px 16px 0 0;padding:14px max(5vw,16px,env(safe-area-inset-left,0px)) 16px;max-height:72vh;overflow:auto;box-shadow:0 -10px 26px rgba(0,0,0,.18)}
+#dockBody{background:var(--bg);border-top:2px solid var(--line);padding:14px 0 16px;max-height:60vh;overflow:auto}
 
 #panel{position:absolute;left:calc(-1*max(5vw,16px));right:calc(-1*max(5vw,16px));bottom:0;max-height:66%;overflow:auto;background:var(--bg);border-top:3px solid var(--line);padding:14px max(5vw,16px) 18px;z-index:2}
 @media(min-width:900px){#panel{position:static;flex:0 0 380px;max-height:none;border-top:0;border-left:3px solid var(--line);padding:4px 0 18px 24px}}
@@ -93,6 +106,8 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px}
 #load div{width:220px;height:8px;border:1.5px solid var(--line);margin:10px auto}#load div b{display:block;height:100%;width:0;background:var(--ink)}
 mark{background:none;color:inherit;font-weight:600;text-decoration:underline 2px;text-underline-offset:.2em}
 </style>
+</head>
+<body>
 <header><h1 id="ttl">hihi hanzi</h1><button id="bInfo" aria-label="Giới thiệu và nguồn">ⓘ</button><button id="bAa" aria-label="Kiểu chữ và cỡ chữ">Aa</button><button id="bBook">Sách</button><button id="bStore">Kho chữ</button></header>
 <main id="wrap"><div id="view"><div id="text"></div><div id="load"><p id="lmsg">Đang mở từ điển</p><div><b id="lbar"></b></div></div></div><aside id="panel" hidden aria-live="polite"></aside></main>
 <div id="dock" data-open="0"><div id="dockBody" hidden></div><button id="dockBar" aria-expanded="false"><span class="hrt">♥</span> Tặng hihi hanzi ly nước <span id="dockCar">▸</span></button></div>
@@ -150,7 +165,7 @@ const SAMPLES=[
 心安的地方，就是家。`],
 ].map(([t,x],k)=>({id:'mau'+(k+1),title:t,ch:[{t,p:x.split('\n')}]}));
 const SAMPLE=SAMPLES[0];
-let C={},P={},W=new Map(),store=new Map(),coll=null,book=SAMPLE,ci=0,pg=0,np=1,size=ls.get('size',24),sents=[],cur=null,reviewed=new Set(),tapped=new Set(),visited=new Set();
+let C={},P={},W=new Map(),store=new Map(),coll=null,book=SAMPLE,ci=0,pg=0,np=1,size=ls.get('size',26),sents=[],cur=null,reviewed=new Set(),tapped=new Set(),visited=new Set();
 
 /* ---------- kho chữ: db riêng của người xem, dự phòng bằng bộ nhớ trình duyệt ---------- */
 const idOf=c=>'u'+c.codePointAt(0).toString(16),busy={},dirty=new Set();
@@ -204,7 +219,7 @@ function chars(p){
     for(const c of s){h+=HAN.test(c)?`<i data-s="${si}" data-j="${j}">${c}</i>`:esc(c);j+=c.length}}
   return h}
 function words(si){const S=sents[si];if(!S.w){S.w=[];let off=0;for(const part of S.s.split(/([^\u3400-\u9fff]+)/)){if(HAN.test(part[0]||''))for(const w of seg(part)){S.w.push([off,w]);off+=w.length}else off+=part.length}}return S.w}
-function lay(){const v=$('view'),t=$('text'),w=v.clientWidth;t.style.columnWidth=w+'px';t.style.columnGap='40px';np=Math.max(1,Math.round((t.scrollWidth+40)/(w+40)));pg=Math.min(pg,np-1);go()}
+function lay(){const v=$('view'),t=$('text'),w=v.clientWidth;if(t.classList.contains('poem')){t.style.columnWidth='auto';t.style.columnGap='0';t.style.transform='';np=1;pg=0;go();return}t.style.columnWidth=w+'px';t.style.columnGap='40px';np=Math.max(1,Math.round((t.scrollWidth+40)/(w+40)));pg=Math.min(pg,np-1);go()}
 function go(){const w=$('view').clientWidth;$('text').style.transform=`translateX(${-pg*(w+40)}px)`;$('pos').textContent=`Chương ${ci+1}/${book.ch.length} · trang ${pg+1}/${np}`;$('prev').disabled=!pg&&!ci;$('next').disabled=pg==np-1&&ci==book.ch.length-1;ls.set('at:'+book.id,[ci,pg/np])}
 function marks(){ // gạch chân chữ chưa biết; pinyin hiện ở đúng những chỗ đã bấm
   const all=[...$('text').querySelectorAll('i')],by=new Map(),py=new Map();
@@ -397,7 +412,7 @@ function about(){open(`<div class="bar"><h2>${esc(SITE)}</h2><button class="f" d
   <div class="acts"><button class="f" data-x="donate">♥ Ủng hộ</button></div>
   <h2 style="margin-top:18px">Nguồn dữ liệu</h2>
   <p class="mut sm" style="line-height:1.7">Từ điển Hán–Việt dựa trên <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noopener">CVDICT</a> (CC BY-SA) và <a href="https://github.com/ph0ngp/hanviet-pinyin-wordlist" target="_blank" rel="noopener">hanviet-pinyin-wordlist</a>. Chiết tự và bộ phận từ <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> và <a href="https://github.com/cjkvi/cjkvi-ids" target="_blank" rel="noopener">cjkvi-ids</a>. Danh sách từ tiếng Việt: <a href="https://github.com/duyet/vietnamese-wordlist" target="_blank" rel="noopener">vietnamese-wordlist</a>. Font <a href="https://github.com/lxgw/LxgwWenKai" target="_blank" rel="noopener">LXGW WenKai</a> (OFL). Phần giải thích chữ do người làm trang viết, có thể có sai sót.</p>`)}
-function toggleDock(open){const d=$('dock');if(d.hidden)return;const o=open??d.dataset.open!='1';d.dataset.open=o?'1':'0';$('dockBar').setAttribute('aria-expanded',o);if(o){$('dockBody').innerHTML=donateBlock('qrboxDock');$('dockBody').hidden=false;drawQR('qrboxDock')}else{$('dockBody').hidden=true}}
+function toggleDock(open){const d=$('dock');if(d.hidden)return;const o=open??d.dataset.open!='1';d.dataset.open=o?'1':'0';$('dockBar').setAttribute('aria-expanded',o);if(o){$('dockBody').innerHTML=donateBlock('qrboxDock');$('dockBody').hidden=false;drawQR('qrboxDock')}else{$('dockBody').hidden=true}relay()}
 $('dockBar').onclick=()=>toggleDock();
 $('dockBody').addEventListener('click',e=>{const el=e.target.closest('[data-x],.qrb');if(!el)return;const x=el.dataset&&el.dataset.x;if(x=='amt'){dAmt=+el.dataset.v;$('dockBody').innerHTML=donateBlock('qrboxDock');drawQR('qrboxDock');return}if(x=='saveqr'){saveQR($('dockBody'));return}if(x=='copyacc'){copyAcc($('dockBody'));return}if(el.classList.contains('qrb')&&dAmt!==1000000000)showQrMsg($('dockBody'))});
 async function boot(){
@@ -413,3 +428,5 @@ async function boot(){
 boot();
 }
 </script>
+</body>
+</html>
